@@ -40,7 +40,15 @@ Los roles de Scrum se corresponden con los de la unidad (líder, datos, segurida
    python main.py
    ```
    En la primera ejecución se generan las claves de cifrado en `.env` y se pide crear la cuenta de administrador.
-   Los agentes de ventas se registran desde el menú principal (opción 2).
+   El usuario y la clave los elige quien ejecuta el programa; no hay credenciales predefinidas.
+   Los agentes de ventas se registran desde el menú principal (opción 2), también con datos a elección.
+
+   La clave debe cumplir la política de seguridad:
+   - entre 8 y 64 caracteres;
+   - al menos una mayúscula, una minúscula, un número y un símbolo;
+   - no puede contener el nombre de usuario.
+
+   Ejemplo de clave válida: `Aventura#2026`. Si la clave no cumple, el programa indica qué le falta y la pide de nuevo.
    **Importante:** respaldar el archivo `.env`; sin él no se pueden leer los RUT y teléfonos cifrados.
 4. Ejecutar las pruebas:
    ```
