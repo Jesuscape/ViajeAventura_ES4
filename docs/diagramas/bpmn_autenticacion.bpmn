@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_Proceso_Autenticacion" targetNamespace="http://viajesaventura.cl/bpmn" exporter="bpmn-js" exporterVersion="17.11.1">
+  <bpmn:collaboration id="Collab_Proceso_Autenticacion">
+    <bpmn:participant id="Pool_Proceso_Autenticacion" name="Registro e inicio de sesión" processRef="Proceso_Autenticacion" />
+  </bpmn:collaboration>
+  <bpmn:process id="Proceso_Autenticacion" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Proceso_Autenticacion">
+      <bpmn:lane id="Lane_Proceso_Autenticacion_0" name="Agente de ventas / Administrador">
+        <bpmn:flowNodeRef>Ini</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GwCuenta</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Reg</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Cred</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Menu</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Fin</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Proceso_Autenticacion_1" name="Sistema Viajes Aventura">
+        <bpmn:flowNodeRef>ValReg</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Bloq</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>FinBloq1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Verif</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GwOk</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Sesion</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Sumar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GwTres</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Bloquear</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>FinBloq</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Ini" name="Necesita acceder al sistema">
+      <bpmn:outgoing>Flow_Proceso_Autenticacion_0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="GwCuenta" name="¿Tiene cuenta?">
+      <bpmn:incoming>Flow_Proceso_Autenticacion_0</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Autenticacion_1</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Proceso_Autenticacion_4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Reg" name="Registrarse como agente (usuario, correo, clave)">
+      <bpmn:incoming>Flow_Proceso_Autenticacion_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Autenticacion_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="ValReg" name="Validar datos y aplicar hash bcrypt a la clave">
+      <bpmn:incoming>Flow_Proceso_Autenticacion_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Autenticacion_3</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="Assoc_ValReg_BD1"><bpmn:targetRef>BD1</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:dataStoreReference id="BD1" name="Base de datos" />
+    <bpmn:task id="Cred" name="Ingresar usuario y clave">
+      <bpmn:incoming>Flow_Proceso_Autenticacion_3</bpmn:incoming>
+      <bpmn:incoming>Flow_Proceso_Autenticacion_4</bpmn:incoming>
+      <bpmn:incoming>Flow_Proceso_Autenticacion_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Autenticacion_5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Bloq" name="¿Cuenta bloqueada?">
+      <bpmn:incoming>Flow_Proceso_Autenticacion_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Autenticacion_6</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Proceso_Autenticacion_7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="FinBloq1" name="Acceso rechazado">
+      <bpmn:incoming>Flow_Proceso_Autenticacion_6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Verif" name="Verificar clave con bcrypt">
+      <bpmn:incoming>Flow_Proceso_Autenticacion_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Autenticacion_8</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="Assoc_Verif_BD"><bpmn:targetRef>BD</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:dataStoreReference id="BD" name="Base de datos" />
+    <bpmn:exclusiveGateway id="GwOk" name="¿Clave correcta?">
+      <bpmn:incoming>Flow_Proceso_Autenticacion_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Autenticacion_9</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Proceso_Autenticacion_10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Sesion" name="Reiniciar intentos y crear sesión según rol">
+      <bpmn:incoming>Flow_Proceso_Autenticacion_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Autenticacion_11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Sumar" name="Sumar intento fallido y mostrar mensaje genérico">
+      <bpmn:incoming>Flow_Proceso_Autenticacion_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Autenticacion_13</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Menu" name="Usar menú de su rol">
+      <bpmn:incoming>Flow_Proceso_Autenticacion_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Autenticacion_12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="Fin" name="Sesión iniciada">
+      <bpmn:incoming>Flow_Proceso_Autenticacion_12</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="GwTres" name="¿3 intentos fallidos?">
+      <bpmn:incoming>Flow_Proceso_Autenticacion_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Autenticacion_14</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Proceso_Autenticacion_15</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Bloquear" name="Bloquear cuenta 5 minutos">
+      <bpmn:incoming>Flow_Proceso_Autenticacion_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Autenticacion_16</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="FinBloq" name="Cuenta bloqueada">
+      <bpmn:incoming>Flow_Proceso_Autenticacion_16</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Proceso_Autenticacion_0" sourceRef="Ini" targetRef="GwCuenta" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Autenticacion_1" name="No" sourceRef="GwCuenta" targetRef="Reg" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Autenticacion_2" sourceRef="Reg" targetRef="ValReg" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Autenticacion_3" sourceRef="ValReg" targetRef="Cred" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Autenticacion_4" name="Sí" sourceRef="GwCuenta" targetRef="Cred" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Autenticacion_5" sourceRef="Cred" targetRef="Bloq" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Autenticacion_6" name="Sí" sourceRef="Bloq" targetRef="FinBloq1" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Autenticacion_7" name="No" sourceRef="Bloq" targetRef="Verif" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Autenticacion_8" sourceRef="Verif" targetRef="GwOk" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Autenticacion_9" name="Sí" sourceRef="GwOk" targetRef="Sesion" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Autenticacion_10" name="No" sourceRef="GwOk" targetRef="Sumar" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Autenticacion_11" sourceRef="Sesion" targetRef="Menu" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Autenticacion_12" sourceRef="Menu" targetRef="Fin" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Autenticacion_13" sourceRef="Sumar" targetRef="GwTres" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Autenticacion_14" name="Sí" sourceRef="GwTres" targetRef="Bloquear" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Autenticacion_15" name="No (reintentar)" sourceRef="GwTres" targetRef="Cred" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Autenticacion_16" sourceRef="Bloquear" targetRef="FinBloq" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_Proceso_Autenticacion"><bpmndi:BPMNPlane id="Plane_Proceso_Autenticacion" bpmnElement="Collab_Proceso_Autenticacion">
+    <bpmndi:BPMNShape id="Pool_Proceso_Autenticacion_di" bpmnElement="Pool_Proceso_Autenticacion" isHorizontal="true"><dc:Bounds x="60" y="60" width="1985" height="520" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Lane_Proceso_Autenticacion_0_di" bpmnElement="Lane_Proceso_Autenticacion_0" isHorizontal="true"><dc:Bounds x="90" y="60" width="1955" height="260" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Lane_Proceso_Autenticacion_1_di" bpmnElement="Lane_Proceso_Autenticacion_1" isHorizontal="true"><dc:Bounds x="90" y="320" width="1955" height="260" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Ini_di" bpmnElement="Ini"><dc:Bounds x="232" y="172" width="36" height="36" />
+      <bpmndi:BPMNLabel><dc:Bounds x="195" y="212" width="110" height="27" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="GwCuenta_di" bpmnElement="GwCuenta" isMarkerVisible="true"><dc:Bounds x="390" y="165" width="50" height="50" />
+      <bpmndi:BPMNLabel><dc:Bounds x="425" y="207" width="110" height="27" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Reg_di" bpmnElement="Reg"><dc:Bounds x="520" y="95" width="120" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="ValReg_di" bpmnElement="ValReg"><dc:Bounds x="520" y="410" width="120" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="BD1_di" bpmnElement="BD1"><dc:Bounds x="390" y="425" width="50" height="50" />
+      <bpmndi:BPMNLabel><dc:Bounds x="360" y="479" width="110" height="27" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Cred_di" bpmnElement="Cred"><dc:Bounds x="685" y="175" width="120" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Bloq_di" bpmnElement="Bloq" isMarkerVisible="true"><dc:Bounds x="885" y="425" width="50" height="50" />
+      <bpmndi:BPMNLabel><dc:Bounds x="855" y="391" width="110" height="27" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="FinBloq1_di" bpmnElement="FinBloq1"><dc:Bounds x="966" y="512" width="36" height="36" />
+      <bpmndi:BPMNLabel><dc:Bounds x="929" y="552" width="110" height="27" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Verif_di" bpmnElement="Verif"><dc:Bounds x="1015" y="410" width="120" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="BD_di" bpmnElement="BD"><dc:Bounds x="1050" y="513" width="50" height="50" />
+      <bpmndi:BPMNLabel><dc:Bounds x="1106" y="525" width="110" height="27" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="GwOk_di" bpmnElement="GwOk" isMarkerVisible="true"><dc:Bounds x="1215" y="425" width="50" height="50" />
+      <bpmndi:BPMNLabel><dc:Bounds x="1185" y="479" width="110" height="27" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Sesion_di" bpmnElement="Sesion"><dc:Bounds x="1345" y="355" width="120" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Sumar_di" bpmnElement="Sumar"><dc:Bounds x="1345" y="470" width="120" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Menu_di" bpmnElement="Menu"><dc:Bounds x="1510" y="150" width="120" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Fin_di" bpmnElement="Fin"><dc:Bounds x="1717" y="172" width="36" height="36" />
+      <bpmndi:BPMNLabel><dc:Bounds x="1680" y="212" width="110" height="27" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="GwTres_di" bpmnElement="GwTres" isMarkerVisible="true"><dc:Bounds x="1545" y="485" width="50" height="50" />
+      <bpmndi:BPMNLabel><dc:Bounds x="1515" y="539" width="110" height="27" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Bloquear_di" bpmnElement="Bloquear"><dc:Bounds x="1675" y="470" width="120" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="FinBloq_di" bpmnElement="FinBloq"><dc:Bounds x="1882" y="492" width="36" height="36" />
+      <bpmndi:BPMNLabel><dc:Bounds x="1845" y="532" width="110" height="27" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Autenticacion_0_di" bpmnElement="Flow_Proceso_Autenticacion_0">
+      <di:waypoint x="268" y="190" />
+      <di:waypoint x="390" y="190" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Autenticacion_1_di" bpmnElement="Flow_Proceso_Autenticacion_1">
+      <di:waypoint x="415" y="165" />
+      <di:waypoint x="415" y="135" />
+      <di:waypoint x="520" y="135" />
+      <bpmndi:BPMNLabel><dc:Bounds x="388" y="140" width="30" height="14" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Autenticacion_2_di" bpmnElement="Flow_Proceso_Autenticacion_2">
+      <di:waypoint x="580" y="175" />
+      <di:waypoint x="580" y="410" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Autenticacion_3_di" bpmnElement="Flow_Proceso_Autenticacion_3">
+      <di:waypoint x="640" y="450" />
+      <di:waypoint x="662" y="450" />
+      <di:waypoint x="662" y="215" />
+      <di:waypoint x="685" y="215" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Autenticacion_4_di" bpmnElement="Flow_Proceso_Autenticacion_4">
+      <di:waypoint x="415" y="215" />
+      <di:waypoint x="415" y="290" />
+      <di:waypoint x="745" y="290" />
+      <di:waypoint x="745" y="255" />
+      <bpmndi:BPMNLabel><dc:Bounds x="392" y="230" width="30" height="14" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Autenticacion_5_di" bpmnElement="Flow_Proceso_Autenticacion_5">
+      <di:waypoint x="805" y="215" />
+      <di:waypoint x="910" y="215" />
+      <di:waypoint x="910" y="425" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Autenticacion_6_di" bpmnElement="Flow_Proceso_Autenticacion_6">
+      <di:waypoint x="910" y="475" />
+      <di:waypoint x="910" y="530" />
+      <di:waypoint x="966" y="530" />
+      <bpmndi:BPMNLabel><dc:Bounds x="916" y="495" width="30" height="14" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Autenticacion_7_di" bpmnElement="Flow_Proceso_Autenticacion_7">
+      <di:waypoint x="935" y="450" />
+      <di:waypoint x="1015" y="450" />
+      <bpmndi:BPMNLabel><dc:Bounds x="950" y="430" width="30" height="14" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Autenticacion_8_di" bpmnElement="Flow_Proceso_Autenticacion_8">
+      <di:waypoint x="1135" y="450" />
+      <di:waypoint x="1215" y="450" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Autenticacion_9_di" bpmnElement="Flow_Proceso_Autenticacion_9">
+      <di:waypoint x="1240" y="425" />
+      <di:waypoint x="1240" y="395" />
+      <di:waypoint x="1345" y="395" />
+      <bpmndi:BPMNLabel><dc:Bounds x="1218" y="375" width="30" height="14" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Autenticacion_10_di" bpmnElement="Flow_Proceso_Autenticacion_10">
+      <di:waypoint x="1240" y="475" />
+      <di:waypoint x="1240" y="510" />
+      <di:waypoint x="1345" y="510" />
+      <bpmndi:BPMNLabel><dc:Bounds x="1218" y="512" width="30" height="14" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Autenticacion_11_di" bpmnElement="Flow_Proceso_Autenticacion_11">
+      <di:waypoint x="1465" y="395" />
+      <di:waypoint x="1488" y="395" />
+      <di:waypoint x="1488" y="190" />
+      <di:waypoint x="1510" y="190" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Autenticacion_12_di" bpmnElement="Flow_Proceso_Autenticacion_12">
+      <di:waypoint x="1630" y="190" />
+      <di:waypoint x="1717" y="190" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Autenticacion_13_di" bpmnElement="Flow_Proceso_Autenticacion_13">
+      <di:waypoint x="1465" y="510" />
+      <di:waypoint x="1545" y="510" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Autenticacion_14_di" bpmnElement="Flow_Proceso_Autenticacion_14">
+      <di:waypoint x="1595" y="510" />
+      <di:waypoint x="1675" y="510" />
+      <bpmndi:BPMNLabel><dc:Bounds x="1605" y="490" width="30" height="14" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Autenticacion_15_di" bpmnElement="Flow_Proceso_Autenticacion_15">
+      <di:waypoint x="1570" y="485" />
+      <di:waypoint x="1570" y="305" />
+      <di:waypoint x="775" y="305" />
+      <di:waypoint x="775" y="255" />
+      <bpmndi:BPMNLabel><dc:Bounds x="1576" y="440" width="30" height="14" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Autenticacion_16_di" bpmnElement="Flow_Proceso_Autenticacion_16">
+      <di:waypoint x="1795" y="510" />
+      <di:waypoint x="1882" y="510" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Assoc_ValReg_BD1_di" bpmnElement="Assoc_ValReg_BD1"><di:waypoint x="520" y="450" /><di:waypoint x="440" y="450" /></bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Assoc_Verif_BD_di" bpmnElement="Assoc_Verif_BD"><di:waypoint x="1075" y="490" /><di:waypoint x="1075" y="513" /></bpmndi:BPMNEdge>
+  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</bpmn:definitions>

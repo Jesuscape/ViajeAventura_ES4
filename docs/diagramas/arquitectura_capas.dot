@@ -1,0 +1,29 @@
+digraph arquitectura {
+  rankdir=TB; newrank=true; nodesep=0.35; ranksep=0.55; dpi=150;
+  node [shape=box, style="rounded,filled", fillcolor="#DDEBF7", color="#1F4E79", fontname="Arial", fontsize=11];
+  edge [color="#333333", fontname="Arial", fontsize=9, arrowsize=0.7];
+  subgraph cluster_ui { label="Capa de presentación — main.py"; fontname="Arial Bold"; color="#7F7F7F"; style=rounded;
+    menu [label="Menú de consola\n(entradas validadas, getpass)"]; }
+  subgraph cluster_srv { label="Capa de servicios — servicios/"; fontname="Arial Bold"; color="#7F7F7F"; style=rounded;
+    sistema [label="SistemaViajes"]; cat [label="ServicioCatalogo"]; cli [label="ServicioClientes"]; res [label="ServicioReservas"]; }
+  subgraph cluster_seg { label="Capa de seguridad — seguridad/"; fontname="Arial Bold"; color="#7F7F7F"; style=rounded;
+    auth [label="Autenticador"]; ses [label="Sesion\nexigir_admin / exigir_agente"]; gc [label="GestorClaves\n«bcrypt»"]; cif [label="CifradorDatos\n«Fernet + HMAC»"]; }
+  subgraph cluster_dom { label="Capa de dominio — dominio/"; fontname="Arial Bold"; color="#7F7F7F"; style=rounded;
+    dom [label="Usuario · AgenteVentas · Administrador · Cliente\nDestino · PaqueteTuristico · Reserva\nvalidaciones · excepciones", fillcolor="#FFFFFF"]; }
+  subgraph cluster_rep { label="Capa de persistencia — repositorio/"; fontname="Arial Bold"; color="#7F7F7F"; style=rounded;
+    base [label="BaseRepositorio\n(SQL parametrizado, transacciones)"];
+    rd [label="DestinoRepositorio"]; rp [label="PaqueteRepositorio"]; rr [label="ReservaRepositorio"]; ru [label="UsuarioRepositorio"]; rc [label="ClienteRepositorio"];
+    con [label="ConexionBD\n(sqlite3, PRAGMA foreign_keys)"]; }
+  bd [label="viajes_aventura.db\n«SQLite»", shape=cylinder, fillcolor="#FFF2CC", color="#7F6000"];
+
+  menu -> sistema;
+  sistema -> cat [arrowtail=diamond, dir=back]; sistema -> cli [arrowtail=diamond, dir=back]; sistema -> res [arrowtail=diamond, dir=back]; sistema -> auth [arrowtail=diamond, dir=back];
+  cat -> ses [style=dashed, label="valida rol"]; res -> ses [style=dashed, label="valida rol"]; cli -> ses [style=dashed];
+  auth -> gc; auth -> ses [style=dashed, label="crea"];
+  cat -> dom [style=dashed]; res -> dom [style=dashed]; cli -> dom [style=dashed];
+  cat -> rd; cat -> rp; res -> rr; auth -> ru; cli -> rc; rc -> cif;
+  {rd rp rr ru rc} -> base [arrowhead=empty];
+  base -> con; con -> bd;
+  {rank=same; cat; cli; res; auth}
+  {rank=same; rd; rp; rr; ru; rc}
+}

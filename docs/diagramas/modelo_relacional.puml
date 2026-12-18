@@ -1,0 +1,92 @@
+@startuml modelo_relacional
+skinparam shadowing false
+skinparam dpi 130
+skinparam defaultFontName Arial
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1F4E79
+  ArrowColor #333333
+  HeaderBackgroundColor #DDEBF7
+}
+hide circle
+hide methods
+
+entity usuario {
+  * id_usuario : INTEGER <<PK>>
+  --
+  * nombre_usuario : TEXT <<UNIQUE>>
+  * correo : TEXT <<UNIQUE>>
+  * clave_hash : TEXT (bcrypt)
+  * rol : TEXT (ADMIN | AGENTE)
+  * activo : INTEGER
+  * intentos_fallidos : INTEGER
+  bloqueado_hasta : TEXT
+  * fecha_registro : TEXT
+}
+
+entity cliente {
+  * id_cliente : INTEGER <<PK>>
+  --
+  * nombre_completo : TEXT
+  * rut_cifrado : TEXT (Fernet)
+  * rut_indice : TEXT <<UNIQUE>> (HMAC)
+  * telefono_cifrado : TEXT (Fernet)
+  * id_agente : INTEGER <<FK>>
+  * fecha_registro : TEXT
+}
+
+entity destino {
+  * id_destino : INTEGER <<PK>>
+  --
+  * nombre : TEXT
+  * pais : TEXT
+  descripcion : TEXT
+  * costo_base : INTEGER (> 0)
+}
+
+entity paquete {
+  * id_paquete : INTEGER <<PK>>
+  --
+  * nombre : TEXT <<UNIQUE>>
+  * fecha_inicio : TEXT
+  * fecha_fin : TEXT
+  * cupos_totales : INTEGER
+  * cupos_disponibles : INTEGER
+  * descuento : INTEGER (0 a 30)
+}
+
+entity paquete_destino {
+  * id_paquete : INTEGER <<PK, FK>>
+  * id_destino : INTEGER <<PK, FK>>
+  --
+  * orden : INTEGER
+}
+
+entity reserva {
+  * id_reserva : INTEGER <<PK>>
+  --
+  * id_agente : INTEGER <<FK>>
+  * id_cliente : INTEGER <<FK>>
+  * id_paquete : INTEGER <<FK>>
+  * cantidad_personas : INTEGER (1 a 10)
+  * monto_total : INTEGER
+  * fecha_reserva : TEXT
+  * estado : TEXT
+}
+
+entity registro_acceso {
+  * id_registro : INTEGER <<PK>>
+  --
+  * nombre_usuario : TEXT
+  * fecha_hora : TEXT
+  * resultado : TEXT
+}
+
+usuario ||--o{ cliente : "registra (RESTRICT)"
+usuario ||--o{ reserva : "realiza (RESTRICT)"
+cliente ||--o{ reserva : "recibe (RESTRICT)"
+paquete ||--o{ reserva : "RESTRICT"
+paquete ||--|{ paquete_destino : "CASCADE"
+destino ||--o{ paquete_destino : "RESTRICT"
+@enduml

@@ -1,0 +1,169 @@
+@startuml diagrama_clases
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1F4E79
+  ArrowColor #333333
+  HeaderBackgroundColor #DDEBF7
+}
+skinparam packageBorderColor #7F7F7F
+hide circle
+skinparam linetype ortho
+left to right direction
+skinparam dpi 130
+
+package "dominio" {
+  abstract class Usuario <<abstract>> {
+    - idUsuario : int
+    # nombreUsuario : str
+    # correo : str
+    - claveHash : str
+    # activo : bool
+    # fechaRegistro : date
+    + {abstract} rol() : str
+    + {abstract} puedeGestionarCatalogo() : bool
+    + {abstract} puedeReservar() : bool
+    + {abstract} descripcion() : str
+  }
+
+  class AgenteVentas {
+    + rol() : str
+    + puedeGestionarCatalogo() : bool
+    + puedeReservar() : bool
+    + descripcion() : str
+  }
+
+  class Administrador {
+    + rol() : str
+    + puedeGestionarCatalogo() : bool
+    + puedeReservar() : bool
+    + descripcion() : str
+  }
+
+  class Cliente {
+    - idCliente : int
+    # nombreCompleto : str
+    - rut : str
+    - telefono : str
+    # idAgente : int
+    + rutEnmascarado() : str
+    + actualizarTelefono(telefono : str)
+  }
+
+  class Destino {
+    - idDestino : int
+    # nombre : str
+    # pais : str
+    # descripcion : str
+    # costoBase : int
+    + actualizar(nombre, pais, descripcion, costoBase)
+  }
+
+  class PaqueteTuristico {
+    - idPaquete : int
+    # nombre : str
+    # fechaInicio : date
+    # fechaFin : date
+    # cuposTotales : int
+    # cuposDisponibles : int
+    # descuento : int
+    + agregarDestino(destino : Destino)
+    + quitarDestino(destino : Destino)
+    + reemplazarDestinos(destinos : list)
+    + noches() : int
+    + costoSinDescuento() : int
+    + calcularCosto() : int
+    + estaDisponible(hoy : date) : bool
+    + actualizarDatos(...)
+    + descontarCupos(cantidad : int)
+    + liberarCupos(cantidad : int)
+  }
+
+  class Reserva {
+    - idReserva : int
+    # cantidadPersonas : int
+    # montoTotal : int
+    # fechaReserva : datetime
+    # estado : EstadoReserva
+    + {static} crear(agente, cliente, paquete, cantidad) : Reserva
+    + puedeCancelarse(hoy : date) : bool
+    + cancelar(hoy : date)
+  }
+
+  enum EstadoReserva <<enumeration>> {
+    CONFIRMADA
+    CANCELADA
+  }
+}
+
+package "seguridad" {
+  class Autenticador {
+    + MAX_INTENTOS : int = 3
+    + MINUTOS_BLOQUEO : int = 5
+    + registrar_agente(...) : AgenteVentas
+    + crear_administrador(...) : Administrador
+    + iniciar_sesion(usuario, clave) : Sesion
+    + cambiar_clave(sesion, actual, nueva, confirmacion)
+  }
+
+  class Sesion {
+    - usuario : Usuario
+    - token : str
+    - inicio : datetime
+    - ultimaActividad : datetime
+    - activa : bool
+    + usuario(ahora) : Usuario
+    + cerrar()
+  }
+
+  class GestorClaves <<bcrypt>> {
+    + COSTO : int = 12
+    + {static} hashear(clave) : str
+    + {static} verificar(clave, hash) : bool
+    + {static} verificar_senuelo(clave) : bool
+    + {static} necesita_rehash(hash) : bool
+  }
+
+  class CifradorDatos <<cryptography.Fernet>> {
+    - fernet : Fernet
+    - claveIndice : bytes
+    + cifrar(texto) : str
+    + descifrar(token) : str
+    + indice(texto) : str
+  }
+}
+
+package "servicios" {
+  class ServicioClientes {
+    + registrar(sesion, nombre, rut, telefono) : Cliente
+    + listar(sesion) : list
+  }
+
+  class ServicioReservas {
+    + reservar(sesion, paquete, cliente, cantidad) : Reserva
+    + historial(sesion, cliente) : list
+    + cancelar(sesion, reserva) : Reserva
+    + listar_todas(sesion) : list
+  }
+}
+
+Usuario <|-- AgenteVentas
+Usuario <|-- Administrador
+PaqueteTuristico o-- "1..*" Destino : combina >
+Cliente "1" -- "0..*" Reserva : recibe >
+AgenteVentas "1" -- "0..*" Reserva : realiza >
+Reserva "0..*" --> "1" PaqueteTuristico : reserva >
+Reserva --> EstadoReserva
+Sesion "0..*" --> "1" Usuario : autentica >
+Autenticador ..> GestorClaves : usa
+Autenticador ..> Sesion : crea
+Autenticador ..> AgenteVentas : registra
+ServicioClientes ..> Cliente : crea
+ServicioReservas ..> Reserva : crea
+note bottom of CifradorDatos
+  Lo usa ClienteRepositorio para guardar
+  el RUT y el teléfono del Cliente cifrados
+end note
+@enduml

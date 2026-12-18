@@ -1,0 +1,58 @@
+@startuml casos_de_uso
+left to right direction
+skinparam shadowing false
+skinparam dpi 130
+skinparam defaultFontName Arial
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #1F4E79
+  ArrowColor #333333
+}
+skinparam actor {
+  BorderColor #1F4E79
+}
+skinparam packageStyle rectangle
+
+actor "Agente de ventas" as Agente
+actor "Administrador" as Admin
+
+rectangle "Sistema Viajes Aventura" {
+  usecase "CU-01 Registrar cliente" as CU01
+  usecase "CU-02 Iniciar sesión" as CU02
+  usecase "Bloquear cuenta temporalmente" as CUBL
+  usecase "CU-03 Cambiar clave" as CU03
+  usecase "CU-04 Gestionar destinos\n(registrar, modificar,\neliminar, listar)" as CU04
+  usecase "CU-05 Gestionar paquetes\n(crear, modificar, eliminar)" as CU05
+  usecase "CU-06 Calcular costo\nsegún destinos" as CU06
+  usecase "CU-07 Consultar paquetes\ndisponibles" as CU07
+  usecase "CU-08 Cotizar viaje\ncombinando destinos" as CU08
+  usecase "CU-09 Reservar paquete\npara un cliente" as CU09
+  usecase "CU-10 Consultar historial\nde reservas de un cliente" as CU10
+  usecase "CU-11 Cancelar reserva\npropia" as CU11
+  usecase "CU-12 Ver todas las reservas\ny bitácora de accesos" as CU12
+  usecase "Validar datos ingresados" as CUVAL
+}
+
+Agente --> CU01
+Agente --> CU02
+Agente --> CU03
+Agente --> CU07
+Agente --> CU08
+Agente --> CU09
+Agente --> CU10
+Agente --> CU11
+Admin --> CU02
+Admin --> CU03
+Admin --> CU04
+Admin --> CU05
+Admin --> CU12
+
+CUBL .> CU02 : <<extend>>
+CU05 ..> CU06 : <<include>>
+CU08 ..> CU06 : <<include>>
+CU09 ..> CU07 : <<include>>
+CU01 ..> CUVAL : <<include>>
+CU04 ..> CUVAL : <<include>>
+CU05 ..> CUVAL : <<include>>
+CU09 ..> CUVAL : <<include>>
+@enduml

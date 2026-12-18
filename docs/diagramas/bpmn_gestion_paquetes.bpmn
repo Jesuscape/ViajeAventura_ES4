@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_Proceso_Paquetes" targetNamespace="http://viajesaventura.cl/bpmn" exporter="bpmn-js" exporterVersion="17.11.1">
+  <bpmn:collaboration id="Collab_Proceso_Paquetes">
+    <bpmn:participant id="Pool_Proceso_Paquetes" name="Gestión de destinos y paquetes turísticos" processRef="Proceso_Paquetes" />
+  </bpmn:collaboration>
+  <bpmn:process id="Proceso_Paquetes" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Proceso_Paquetes">
+      <bpmn:lane id="Lane_Proceso_Paquetes_0" name="Administrador">
+        <bpmn:flowNodeRef>Ini</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Login</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GwDest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>RegDest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Datos</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Error</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Revisar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Fin</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Proceso_Paquetes_1" name="Sistema Viajes Aventura">
+        <bpmn:flowNodeRef>GuardaDest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Rol</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GwVal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Costo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Guardar</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Ini" name="Nueva temporada u oferta">
+      <bpmn:outgoing>Flow_Proceso_Paquetes_0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Login" name="Iniciar sesión como administrador">
+      <bpmn:incoming>Flow_Proceso_Paquetes_0</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Paquetes_1</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GwDest" name="¿Existen los destinos?">
+      <bpmn:incoming>Flow_Proceso_Paquetes_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Paquetes_2</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Proceso_Paquetes_5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="RegDest" name="Registrar o modificar destinos y su costo base">
+      <bpmn:incoming>Flow_Proceso_Paquetes_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Paquetes_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="GuardaDest" name="Validar y guardar destino">
+      <bpmn:incoming>Flow_Proceso_Paquetes_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Paquetes_4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Datos" name="Ingresar nombre, fechas, cupos, descuento y destinos">
+      <bpmn:incoming>Flow_Proceso_Paquetes_4</bpmn:incoming>
+      <bpmn:incoming>Flow_Proceso_Paquetes_5</bpmn:incoming>
+      <bpmn:incoming>Flow_Proceso_Paquetes_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Paquetes_6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Rol" name="Validar sesión y rol de administrador">
+      <bpmn:incoming>Flow_Proceso_Paquetes_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Paquetes_7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GwVal" name="¿Datos válidos?">
+      <bpmn:incoming>Flow_Proceso_Paquetes_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Paquetes_8</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Proceso_Paquetes_10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Error" name="Corregir datos según mensaje de error">
+      <bpmn:incoming>Flow_Proceso_Paquetes_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Paquetes_9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Costo" name="Calcular costo: suma de destinos menos descuento">
+      <bpmn:incoming>Flow_Proceso_Paquetes_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Paquetes_11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Guardar" name="Guardar paquete y destinos (transacción)">
+      <bpmn:incoming>Flow_Proceso_Paquetes_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Paquetes_12</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="Assoc_Guardar_BD"><bpmn:targetRef>BD</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:dataStoreReference id="BD" name="Base de datos" />
+    <bpmn:task id="Revisar" name="Revisar paquete en el listado">
+      <bpmn:incoming>Flow_Proceso_Paquetes_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Paquetes_13</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="Fin" name="Paquete disponible para reservar">
+      <bpmn:incoming>Flow_Proceso_Paquetes_13</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Proceso_Paquetes_0" sourceRef="Ini" targetRef="Login" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Paquetes_1" sourceRef="Login" targetRef="GwDest" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Paquetes_2" name="No" sourceRef="GwDest" targetRef="RegDest" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Paquetes_3" sourceRef="RegDest" targetRef="GuardaDest" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Paquetes_4" sourceRef="GuardaDest" targetRef="Datos" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Paquetes_5" name="Sí" sourceRef="GwDest" targetRef="Datos" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Paquetes_6" sourceRef="Datos" targetRef="Rol" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Paquetes_7" sourceRef="Rol" targetRef="GwVal" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Paquetes_8" name="No" sourceRef="GwVal" targetRef="Error" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Paquetes_9" sourceRef="Error" targetRef="Datos" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Paquetes_10" name="Sí" sourceRef="GwVal" targetRef="Costo" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Paquetes_11" sourceRef="Costo" targetRef="Guardar" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Paquetes_12" sourceRef="Guardar" targetRef="Revisar" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Paquetes_13" sourceRef="Revisar" targetRef="Fin" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_Proceso_Paquetes"><bpmndi:BPMNPlane id="Plane_Proceso_Paquetes" bpmnElement="Collab_Proceso_Paquetes">
+    <bpmndi:BPMNShape id="Pool_Proceso_Paquetes_di" bpmnElement="Pool_Proceso_Paquetes" isHorizontal="true"><dc:Bounds x="60" y="60" width="1820" height="460" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Lane_Proceso_Paquetes_0_di" bpmnElement="Lane_Proceso_Paquetes_0" isHorizontal="true"><dc:Bounds x="90" y="60" width="1790" height="230" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Lane_Proceso_Paquetes_1_di" bpmnElement="Lane_Proceso_Paquetes_1" isHorizontal="true"><dc:Bounds x="90" y="290" width="1790" height="230" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Ini_di" bpmnElement="Ini"><dc:Bounds x="232" y="157" width="36" height="36" />
+      <bpmndi:BPMNLabel><dc:Bounds x="195" y="197" width="110" height="27" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Login_di" bpmnElement="Login"><dc:Bounds x="355" y="135" width="120" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="GwDest_di" bpmnElement="GwDest" isMarkerVisible="true"><dc:Bounds x="555" y="150" width="50" height="50" />
+      <bpmndi:BPMNLabel><dc:Bounds x="590" y="205" width="110" height="27" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="RegDest_di" bpmnElement="RegDest"><dc:Bounds x="685" y="85" width="120" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="GuardaDest_di" bpmnElement="GuardaDest"><dc:Bounds x="685" y="365" width="120" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Datos_di" bpmnElement="Datos"><dc:Bounds x="850" y="155" width="120" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Rol_di" bpmnElement="Rol"><dc:Bounds x="850" y="365" width="120" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="GwVal_di" bpmnElement="GwVal" isMarkerVisible="true"><dc:Bounds x="1050" y="380" width="50" height="50" />
+      <bpmndi:BPMNLabel><dc:Bounds x="1020" y="434" width="110" height="27" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Error_di" bpmnElement="Error"><dc:Bounds x="1015" y="85" width="120" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Costo_di" bpmnElement="Costo"><dc:Bounds x="1180" y="365" width="120" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Guardar_di" bpmnElement="Guardar"><dc:Bounds x="1345" y="365" width="120" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="BD_di" bpmnElement="BD"><dc:Bounds x="1380" y="465" width="50" height="50" />
+      <bpmndi:BPMNLabel><dc:Bounds x="1436" y="477" width="110" height="27" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Revisar_di" bpmnElement="Revisar"><dc:Bounds x="1510" y="135" width="120" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Fin_di" bpmnElement="Fin"><dc:Bounds x="1717" y="157" width="36" height="36" />
+      <bpmndi:BPMNLabel><dc:Bounds x="1680" y="197" width="110" height="27" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Paquetes_0_di" bpmnElement="Flow_Proceso_Paquetes_0">
+      <di:waypoint x="268" y="175" />
+      <di:waypoint x="355" y="175" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Paquetes_1_di" bpmnElement="Flow_Proceso_Paquetes_1">
+      <di:waypoint x="475" y="175" />
+      <di:waypoint x="555" y="175" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Paquetes_2_di" bpmnElement="Flow_Proceso_Paquetes_2">
+      <di:waypoint x="580" y="150" />
+      <di:waypoint x="580" y="125" />
+      <di:waypoint x="685" y="125" />
+      <bpmndi:BPMNLabel><dc:Bounds x="553" y="135" width="30" height="14" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Paquetes_3_di" bpmnElement="Flow_Proceso_Paquetes_3">
+      <di:waypoint x="745" y="165" />
+      <di:waypoint x="745" y="365" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Paquetes_4_di" bpmnElement="Flow_Proceso_Paquetes_4">
+      <di:waypoint x="805" y="405" />
+      <di:waypoint x="828" y="405" />
+      <di:waypoint x="828" y="195" />
+      <di:waypoint x="850" y="195" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Paquetes_5_di" bpmnElement="Flow_Proceso_Paquetes_5">
+      <di:waypoint x="580" y="200" />
+      <di:waypoint x="580" y="268" />
+      <di:waypoint x="890" y="268" />
+      <di:waypoint x="890" y="235" />
+      <bpmndi:BPMNLabel><dc:Bounds x="557" y="215" width="30" height="14" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Paquetes_6_di" bpmnElement="Flow_Proceso_Paquetes_6">
+      <di:waypoint x="925" y="235" />
+      <di:waypoint x="925" y="365" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Paquetes_7_di" bpmnElement="Flow_Proceso_Paquetes_7">
+      <di:waypoint x="970" y="405" />
+      <di:waypoint x="1050" y="405" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Paquetes_8_di" bpmnElement="Flow_Proceso_Paquetes_8">
+      <di:waypoint x="1075" y="380" />
+      <di:waypoint x="1075" y="165" />
+      <bpmndi:BPMNLabel><dc:Bounds x="1082" y="300" width="30" height="14" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Paquetes_9_di" bpmnElement="Flow_Proceso_Paquetes_9">
+      <di:waypoint x="1015" y="125" />
+      <di:waypoint x="940" y="125" />
+      <di:waypoint x="940" y="155" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Paquetes_10_di" bpmnElement="Flow_Proceso_Paquetes_10">
+      <di:waypoint x="1100" y="405" />
+      <di:waypoint x="1180" y="405" />
+      <bpmndi:BPMNLabel><dc:Bounds x="1110" y="385" width="30" height="14" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Paquetes_11_di" bpmnElement="Flow_Proceso_Paquetes_11">
+      <di:waypoint x="1300" y="405" />
+      <di:waypoint x="1345" y="405" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Paquetes_12_di" bpmnElement="Flow_Proceso_Paquetes_12">
+      <di:waypoint x="1405" y="365" />
+      <di:waypoint x="1405" y="175" />
+      <di:waypoint x="1510" y="175" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Paquetes_13_di" bpmnElement="Flow_Proceso_Paquetes_13">
+      <di:waypoint x="1630" y="175" />
+      <di:waypoint x="1717" y="175" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Assoc_Guardar_BD_di" bpmnElement="Assoc_Guardar_BD"><di:waypoint x="1405" y="445" /><di:waypoint x="1405" y="465" /></bpmndi:BPMNEdge>
+  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</bpmn:definitions>

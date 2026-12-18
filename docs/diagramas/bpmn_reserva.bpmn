@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_Proceso_Reserva" targetNamespace="http://viajesaventura.cl/bpmn" exporter="bpmn-js" exporterVersion="17.11.1">
+  <bpmn:collaboration id="Collab_Proceso_Reserva">
+    <bpmn:participant id="Pool_Proceso_Reserva" name="Reserva de paquete turístico" processRef="Proceso_Reserva" />
+  </bpmn:collaboration>
+  <bpmn:process id="Proceso_Reserva" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Proceso_Reserva">
+      <bpmn:lane id="Lane_Proceso_Reserva_0" name="Agente de ventas">
+        <bpmn:flowNodeRef>Ini</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Login</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Elegir</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SinCupo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GwOtra</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>FinNo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Historial</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Fin</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Proceso_Reserva_1" name="Sistema Viajes Aventura">
+        <bpmn:flowNodeRef>Listar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Validar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Monto</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GwCupos</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Guardar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Confirmar</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Ini" name="Cliente pide un viaje">
+      <bpmn:outgoing>Flow_Proceso_Reserva_0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Login" name="Iniciar sesión como agente">
+      <bpmn:incoming>Flow_Proceso_Reserva_0</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Reserva_1</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Listar" name="Listar paquetes con cupos y fecha futura">
+      <bpmn:incoming>Flow_Proceso_Reserva_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Reserva_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Elegir" name="Elegir cliente, paquete y cantidad de personas">
+      <bpmn:incoming>Flow_Proceso_Reserva_2</bpmn:incoming>
+      <bpmn:incoming>Flow_Proceso_Reserva_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Reserva_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Validar" name="Validar sesión, rol y datos ingresados">
+      <bpmn:incoming>Flow_Proceso_Reserva_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Reserva_4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Monto" name="Calcular monto: costo del paquete × personas">
+      <bpmn:incoming>Flow_Proceso_Reserva_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Reserva_5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GwCupos" name="¿Hay cupos suficientes?">
+      <bpmn:incoming>Flow_Proceso_Reserva_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Reserva_6</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Proceso_Reserva_10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="SinCupo" name="Recibir aviso de cupos insuficientes">
+      <bpmn:incoming>Flow_Proceso_Reserva_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Reserva_7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GwOtra" name="¿Elige otra opción?">
+      <bpmn:incoming>Flow_Proceso_Reserva_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Reserva_8</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Proceso_Reserva_9</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="FinNo" name="Reserva no realizada">
+      <bpmn:incoming>Flow_Proceso_Reserva_9</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Guardar" name="Descontar cupos y guardar reserva (transacción)">
+      <bpmn:incoming>Flow_Proceso_Reserva_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Reserva_11</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="Assoc_Guardar_BD"><bpmn:targetRef>BD</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:dataStoreReference id="BD" name="Base de datos" />
+    <bpmn:task id="Confirmar" name="Mostrar confirmación con monto total">
+      <bpmn:incoming>Flow_Proceso_Reserva_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Reserva_12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Historial" name="Revisar historial del cliente">
+      <bpmn:incoming>Flow_Proceso_Reserva_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_Proceso_Reserva_13</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="Fin" name="Reserva confirmada">
+      <bpmn:incoming>Flow_Proceso_Reserva_13</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Proceso_Reserva_0" sourceRef="Ini" targetRef="Login" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Reserva_1" sourceRef="Login" targetRef="Listar" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Reserva_2" sourceRef="Listar" targetRef="Elegir" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Reserva_3" sourceRef="Elegir" targetRef="Validar" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Reserva_4" sourceRef="Validar" targetRef="Monto" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Reserva_5" sourceRef="Monto" targetRef="GwCupos" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Reserva_6" name="No" sourceRef="GwCupos" targetRef="SinCupo" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Reserva_7" sourceRef="SinCupo" targetRef="GwOtra" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Reserva_8" name="Sí" sourceRef="GwOtra" targetRef="Elegir" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Reserva_9" name="No" sourceRef="GwOtra" targetRef="FinNo" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Reserva_10" name="Sí" sourceRef="GwCupos" targetRef="Guardar" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Reserva_11" sourceRef="Guardar" targetRef="Confirmar" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Reserva_12" sourceRef="Confirmar" targetRef="Historial" />
+    <bpmn:sequenceFlow id="Flow_Proceso_Reserva_13" sourceRef="Historial" targetRef="Fin" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_Proceso_Reserva"><bpmndi:BPMNPlane id="Plane_Proceso_Reserva" bpmnElement="Collab_Proceso_Reserva">
+    <bpmndi:BPMNShape id="Pool_Proceso_Reserva_di" bpmnElement="Pool_Proceso_Reserva" isHorizontal="true"><dc:Bounds x="60" y="60" width="1985" height="440" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Lane_Proceso_Reserva_0_di" bpmnElement="Lane_Proceso_Reserva_0" isHorizontal="true"><dc:Bounds x="90" y="60" width="1955" height="220" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Lane_Proceso_Reserva_1_di" bpmnElement="Lane_Proceso_Reserva_1" isHorizontal="true"><dc:Bounds x="90" y="280" width="1955" height="220" /></bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Ini_di" bpmnElement="Ini"><dc:Bounds x="232" y="152" width="36" height="36" />
+      <bpmndi:BPMNLabel><dc:Bounds x="195" y="192" width="110" height="27" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Login_di" bpmnElement="Login"><dc:Bounds x="355" y="130" width="120" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Listar_di" bpmnElement="Listar"><dc:Bounds x="520" y="350" width="120" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Elegir_di" bpmnElement="Elegir"><dc:Bounds x="685" y="130" width="120" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Validar_di" bpmnElement="Validar"><dc:Bounds x="850" y="350" width="120" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Monto_di" bpmnElement="Monto"><dc:Bounds x="1015" y="350" width="120" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="GwCupos_di" bpmnElement="GwCupos" isMarkerVisible="true"><dc:Bounds x="1215" y="365" width="50" height="50" />
+      <bpmndi:BPMNLabel><dc:Bounds x="1185" y="419" width="110" height="27" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="SinCupo_di" bpmnElement="SinCupo"><dc:Bounds x="1180" y="130" width="120" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="GwOtra_di" bpmnElement="GwOtra" isMarkerVisible="true"><dc:Bounds x="1380" y="145" width="50" height="50" />
+      <bpmndi:BPMNLabel><dc:Bounds x="1350" y="199" width="110" height="27" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="FinNo_di" bpmnElement="FinNo"><dc:Bounds x="1552" y="152" width="36" height="36" />
+      <bpmndi:BPMNLabel><dc:Bounds x="1594" y="157" width="110" height="27" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Guardar_di" bpmnElement="Guardar"><dc:Bounds x="1345" y="350" width="120" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="BD_di" bpmnElement="BD"><dc:Bounds x="1380" y="437" width="50" height="50" />
+      <bpmndi:BPMNLabel><dc:Bounds x="1436" y="449" width="110" height="27" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Confirmar_di" bpmnElement="Confirmar"><dc:Bounds x="1510" y="350" width="120" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Historial_di" bpmnElement="Historial"><dc:Bounds x="1675" y="185" width="120" height="80" />
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNShape id="Fin_di" bpmnElement="Fin"><dc:Bounds x="1882" y="207" width="36" height="36" />
+      <bpmndi:BPMNLabel><dc:Bounds x="1845" y="247" width="110" height="27" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNShape>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Reserva_0_di" bpmnElement="Flow_Proceso_Reserva_0">
+      <di:waypoint x="268" y="170" />
+      <di:waypoint x="355" y="170" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Reserva_1_di" bpmnElement="Flow_Proceso_Reserva_1">
+      <di:waypoint x="415" y="210" />
+      <di:waypoint x="415" y="390" />
+      <di:waypoint x="520" y="390" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Reserva_2_di" bpmnElement="Flow_Proceso_Reserva_2">
+      <di:waypoint x="580" y="350" />
+      <di:waypoint x="580" y="170" />
+      <di:waypoint x="685" y="170" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Reserva_3_di" bpmnElement="Flow_Proceso_Reserva_3">
+      <di:waypoint x="745" y="210" />
+      <di:waypoint x="745" y="390" />
+      <di:waypoint x="850" y="390" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Reserva_4_di" bpmnElement="Flow_Proceso_Reserva_4">
+      <di:waypoint x="970" y="390" />
+      <di:waypoint x="1015" y="390" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Reserva_5_di" bpmnElement="Flow_Proceso_Reserva_5">
+      <di:waypoint x="1135" y="390" />
+      <di:waypoint x="1215" y="390" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Reserva_6_di" bpmnElement="Flow_Proceso_Reserva_6">
+      <di:waypoint x="1240" y="365" />
+      <di:waypoint x="1240" y="210" />
+      <bpmndi:BPMNLabel><dc:Bounds x="1246" y="290" width="30" height="14" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Reserva_7_di" bpmnElement="Flow_Proceso_Reserva_7">
+      <di:waypoint x="1300" y="170" />
+      <di:waypoint x="1380" y="170" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Reserva_8_di" bpmnElement="Flow_Proceso_Reserva_8">
+      <di:waypoint x="1405" y="145" />
+      <di:waypoint x="1405" y="78" />
+      <di:waypoint x="745" y="78" />
+      <di:waypoint x="745" y="130" />
+      <bpmndi:BPMNLabel><dc:Bounds x="1411" y="100" width="30" height="14" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Reserva_9_di" bpmnElement="Flow_Proceso_Reserva_9">
+      <di:waypoint x="1430" y="170" />
+      <di:waypoint x="1552" y="170" />
+      <bpmndi:BPMNLabel><dc:Bounds x="1460" y="150" width="30" height="14" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Reserva_10_di" bpmnElement="Flow_Proceso_Reserva_10">
+      <di:waypoint x="1265" y="390" />
+      <di:waypoint x="1345" y="390" />
+      <bpmndi:BPMNLabel><dc:Bounds x="1270" y="395" width="30" height="14" /></bpmndi:BPMNLabel>
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Reserva_11_di" bpmnElement="Flow_Proceso_Reserva_11">
+      <di:waypoint x="1465" y="390" />
+      <di:waypoint x="1510" y="390" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Reserva_12_di" bpmnElement="Flow_Proceso_Reserva_12">
+      <di:waypoint x="1570" y="350" />
+      <di:waypoint x="1570" y="225" />
+      <di:waypoint x="1675" y="225" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Flow_Proceso_Reserva_13_di" bpmnElement="Flow_Proceso_Reserva_13">
+      <di:waypoint x="1795" y="225" />
+      <di:waypoint x="1882" y="225" />
+    </bpmndi:BPMNEdge>
+    <bpmndi:BPMNEdge id="Assoc_Guardar_BD_di" bpmnElement="Assoc_Guardar_BD"><di:waypoint x="1405" y="430" /><di:waypoint x="1405" y="437" /></bpmndi:BPMNEdge>
+  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>
+</bpmn:definitions>

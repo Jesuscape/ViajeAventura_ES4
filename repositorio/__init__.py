@@ -1,0 +1,6 @@
+from repositorio.conexion import ConexionBD
+from repositorio.destino_repo import DestinoRepositorio
+from repositorio.paquete_repo import PaqueteRepositorio
+from repositorio.usuario_repo import UsuarioRepositorio
+from repositorio.cliente_repo import ClienteRepositorio
+from repositorio.reserva_repo import ReservaRepositorio
