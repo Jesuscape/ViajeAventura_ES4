@@ -12,7 +12,7 @@ Los roles de Scrum se corresponden con los de la unidad (líder, datos, segurida
 ## Actores del sistema
 - **Administrador:** gestiona destinos y paquetes, y ve todas las reservas.
 - **Agente de ventas:** inicia sesión, registra clientes de la agencia, cotiza, reserva paquetes para sus clientes, consulta su historial y cancela sus reservas.
-- **Cliente:** pasajero de la agencia. Se registra con sus datos (RUT y teléfono cifrados); no inicia sesión.
+- **Cliente:** pasajero de la agencia. Lo registra un agente de ventas con su nombre, RUT y teléfono (RUT y teléfono cifrados); no inicia sesión.
 
 ## Estructura del Proyecto
 - `dominio/`: clases del modelo UML (Usuario, AgenteVentas, Administrador, Cliente, Destino, PaqueteTuristico, Reserva), validaciones y excepciones.
@@ -30,7 +30,7 @@ Los roles de Scrum se corresponden con los de la unidad (líder, datos, segurida
    ```
    pip install -r requirements.txt
    ```
-2. Ejecutar la demostración automática (usa una base temporal en memoria):
+2. Ejecutar la demostración automática (usa una base temporal en memoria y no pide ninguna clave):
    ```
    python main.py --demo
    ```
